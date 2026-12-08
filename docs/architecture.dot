@@ -1,0 +1,23 @@
+digraph G {
+  rankdir=TB; bgcolor="white"; nodesep=0.5; ranksep=0.55;
+  node [shape=box, style="rounded,filled", fontname="DejaVu Sans", fontsize=11, color="#4a5568", fillcolor="#f4f6f9"];
+  edge [fontname="DejaVu Sans", fontsize=9, color="#4a5568"];
+  user [label="Користувач", shape=ellipse, fillcolor="#ffffff"];
+  cli  [label="app/keyvault_cli.py\nCLI: init, key, enc, dec,\nrekey, passwd, tamper, log", fillcolor="#e3ecf8"];
+  subgraph cluster_mod { label="Пакет keyvault"; labelloc=b; fontname="DejaVu Sans"; fontsize=11; color="#9aa5b1"; style="rounded";
+    cont [label="container.py\nAES-GCM-STREAM (основний)\nAES-CBC+HMAC (сумісність)\nдвійковий заголовок = AAD", fillcolor="#e6f4ea"];
+    kr   [label="keyring.py (KMS)\nArgon2id → KEK\nAES-KWP: обгортання DEK\nверсії, ротація, політика\nHMAC усього сховища", fillcolor="#fff4e0"];
+    au   [label="audit.py\nжурнал без секретів", fillcolor="#f4f6f9"];
+    err  [label="errors.py\nуніфіковані помилки", fillcolor="#f4f6f9"];
+  }
+  ks  [label="vault/keystore.json\nсіль, параметри KDF, політика,\nобгорнуті DEK v1..vN, MAC", shape=folder, fillcolor="#fff9ec"];
+  kv  [label="*.kv контейнер\nзаголовок | сегмент₀+тег | … | сегментₙ+тег", shape=note, fillcolor="#eef7ef"];
+  log [label="vault/audit.jsonl", shape=note];
+  user -> cli [label="пароль (getpass)\nфайл, мітка, режим"];
+  cli -> kr [label="open / key_for_encrypt\nkey_for_decrypt"];
+  cli -> cont [label="encrypt_file\ndecrypt_file"];
+  cont -> kr [label="DEK версії"];
+  kr -> ks [label="атомарний запис\nchmod 600"];
+  cont -> kv [label="HKDF(DEK, salt) → ключ файлу"];
+  cli -> au; au -> log;
+}

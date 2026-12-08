@@ -1,0 +1,11 @@
+__pycache__/
+*.pyc
+.pytest_cache/
+venv/
+vault/
+*.kv
+*.part
+out/
+data/payments.csv
+data/*.docx
+research/out/
